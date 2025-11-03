@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Analyzer</title>
+    <style>
+        body {font-family: Arial; background-color: #f3f4f6; color: #111; text-align:center;}
+        textarea {width:80%; height:150px; margin:20px auto; display:block; border-radius:10px; padding:10px;}
+        .options {display:flex; justify-content:center; gap:20px; flex-wrap:wrap;}
+        button {padding:10px 20px; background:#2563eb; color:white; border:none; border-radius:8px; cursor:pointer;}
+        button:hover {background:#1d4ed8;}
+        #output {margin-top:20px; padding:20px; background:white; border-radius:10px; width:80%; margin:auto;}
+    </style>
+</head>
+<body>
+    <h1>🧠 Text Analyzer</h1>
+    <textarea id="text" placeholder="Type or paste your text here..."></textarea>
+    <div class="options">
+        <label><input type="checkbox" id="remove_punc"> Remove Punctuations</label>
+        <label><input type="checkbox" id="upper"> Convert to Uppercase</label>
+        <label><input type="checkbox" id="lower"> Convert to Lowercase</label>
+        <label><input type="checkbox" id="remove_space"> Remove Extra Spaces</label>
+        <label><input type="checkbox" id="remove_newlines"> Remove New Lines</label>
+    </div>
+    <button onclick="analyzeText()">Analyze</button>
+    <div id="output"></div>
+
+    <script>
+        async function analyzeText() {
+            const params = new URLSearchParams({
+                text: document.getElementById('text').value,
+                remove_punc: document.getElementById('remove_punc').checked,
+                upper: document.getElementById('upper').checked,
+                lower: document.getElementById('lower').checked,
+                remove_space: document.getElementById('remove_space').checked,
+                remove_newlines: document.getElementById('remove_newlines').checked,
+            });
+            const response = await fetch(`/api/analyze/?${params}`);
+            const data = await response.json();
+            document.getElementById('output').innerHTML = `
+                <h3>Processed Text:</h3>
+                <p>${data.processed_text}</p>
+                <h4>Word Count: ${data.word_count} | Char Count: ${data.char_count} | Sentence Count: ${data.sentence_count}</h4>
+            `;
+        }
+    </script>
+</body>
+</html>
